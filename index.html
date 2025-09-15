@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Flask con MySQL</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { margin: 5px; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Aplicación Flask con MySQL</h1>
+    
+    <div>
+        <h2>Pruebas de conexión:</h2>
+        <button onclick="testDB()">Probar Conexión MySQL</button>
+        <button onclick="crearTabla()">Crear Tabla Usuarios</button>
+        <button onclick="verUsuarios()">Ver Usuarios</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        async function testDB() {
+            const response = await fetch('/test_db');
+            const data = await response.json();
+            mostrarResultado(data.message, data.status);
+        }
+
+        async function crearTabla() {
+            const response = await fetch('/crear-tabla-usuarios');
+            const data = await response.json();
+            mostrarResultado(data.message, data.status);
+        }
+
+        async function verUsuarios() {
+            const response = await fetch('/usuarios');
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                let html = '<h3>Usuarios:</h3>';
+                if (data.usuarios.length > 0) {
+                    html += '<ul>';
+                    data.usuarios.forEach(user => {
+                        html += `<li>${user.nombre} - ${user.email}</li>`;
+                    });
+                    html += '</ul>';
+                } else {
+                    html += '<p>No hay usuarios registrados</p>';
+                }
+                mostrarResultado(html, 'success');
+            } else {
+                mostrarResultado(data.message, 'error');
+            }
+        }
+
+        function mostrarResultado(mensaje, tipo) {
+            const div = document.getElementById('resultado');
+            div.innerHTML = `<p class="${tipo}">${mensaje}</p>`;
+        }
+    </script>
+</body>
+</html>
